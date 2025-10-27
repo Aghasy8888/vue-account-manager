@@ -13,13 +13,11 @@ const handleAddAccount = () => {
 
 <template>
   <div class="container mx-auto py-8 px-4">
-    <!-- Header with title and add button -->
     <header class="mb-8 flex items-center justify-between">
       <h1 class="text-3xl font-bold text-gray-800">Управление учетными записями</h1>
       <Button @click="handleAddAccount" icon="pi pi-plus" label="Добавить" severity="success" />
     </header>
 
-    <!-- Hint for label field -->
     <div class="mb-6">
       <Message severity="info" class="p-3">
         <template #default>
@@ -36,7 +34,6 @@ const handleAddAccount = () => {
       </Message>
     </div>
 
-    <!-- Accounts list area -->
     <div v-if="accountStore.accounts.length === 0" class="text-center py-12">
       <i class="pi pi-inbox text-gray-400 text-6xl block mb-4"></i>
       <p class="text-gray-500 text-lg">Список учетных записей появится здесь</p>

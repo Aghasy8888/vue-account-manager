@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useForm, useField } from 'vee-validate'
 import * as yup from 'yup'
 import { useAccountStore } from '@/stores/account'
+import { getInputClasses } from '@/utils'
 import type { StoredAccount, AccountType } from '@/types'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
@@ -50,14 +51,23 @@ const {
   value: labels,
   errorMessage: labelsError,
   handleBlur: labelsBlur,
-} = useField<string>('labels')
-const { value: accountType, errorMessage: accountTypeError } = useField<AccountType>('accountType')
-const { value: login, errorMessage: loginError, handleBlur: loginBlur } = useField<string>('login')
+} = useField<string>('labels', undefined, { validateOnValueUpdate: false })
+
+const { value: accountType } = useField<AccountType>('accountType', undefined, {
+  validateOnValueUpdate: false,
+})
+
+const {
+  value: login,
+  errorMessage: loginError,
+  handleBlur: loginBlur,
+} = useField<string>('login', undefined, { validateOnValueUpdate: false })
+
 const {
   value: password,
   errorMessage: passwordError,
   handleBlur: passwordBlur,
-} = useField<string>('password')
+} = useField<string>('password', undefined, { validateOnValueUpdate: false })
 
 const accountTypeOptions = [
   { label: 'Локальная', value: 'Локальная' },
@@ -100,10 +110,6 @@ const onAccountTypeChange = () => {
 const handleDelete = () => {
   accountStore.deleteAccount(props.account.id)
 }
-
-const hasError = (error: string | undefined) => {
-  return !!error
-}
 </script>
 
 <template>
@@ -131,10 +137,9 @@ const hasError = (error: string | undefined) => {
           id="labels"
           v-model="labels"
           @blur="handleLabelsBlur"
-          :invalid="hasError(labelsError)"
           placeholder="метка1; метка2"
           :maxlength="50"
-          class="w-full"
+          class="w-full !rounded-md !border !px-3 !py-2 !outline-none focus:!ring-1 focus:!ring-blue-500"
         />
         <small v-if="labelsError" class="text-red-500">{{ labelsError }}</small>
       </div>
@@ -152,9 +157,7 @@ const hasError = (error: string | undefined) => {
           optionValue="value"
           placeholder="Выберите тип"
           @change="onAccountTypeChange"
-          :invalid="hasError(accountTypeError)"
         />
-        <small v-if="accountTypeError" class="text-red-500">{{ accountTypeError }}</small>
       </div>
 
       <!-- Login field -->
@@ -166,10 +169,10 @@ const hasError = (error: string | undefined) => {
           id="login"
           v-model="login"
           @blur="handleLoginBlur"
-          :invalid="hasError(loginError)"
+          :invalid="!!loginError"
           placeholder="Введите логин"
           :maxlength="100"
-          class="w-full"
+          :class="getInputClasses(!!loginError)"
         />
         <small v-if="loginError" class="text-red-500">{{ loginError }}</small>
       </div>
@@ -184,13 +187,23 @@ const hasError = (error: string | undefined) => {
           v-model="password"
           type="password"
           @blur="handlePasswordBlur"
-          :invalid="hasError(passwordError)"
+          :invalid="!!passwordError"
           placeholder="Введите пароль"
           :maxlength="100"
-          class="w-full"
+          :class="getInputClasses(!!passwordError)"
         />
         <small v-if="passwordError" class="text-red-500">{{ passwordError }}</small>
       </div>
     </div>
   </div>
 </template>
+
+<style>
+.p-select-overlay {
+  background: #fff !important;
+  border: 1px solid #ccc !important;
+  border-radius: 4px !important;
+  padding: 0.5rem !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important; /* <-- black shadow */
+}
+</style>
