@@ -1,0 +1,58 @@
+# Ignore all of .cursor by default
+.cursor/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Dependency directories
+node_modules/
+
+# Production build output
+dist/
+dist-ssr/
+build/
+
+# Local environment files
+.env.local
+.env.*.local
+
+# Editor directories and files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# Optional cache directories
+.cache/
+vite-cache/
+.eslintcache
+.stylelintcache
+.temp/
+.tmp/
+
+# Testing
+coverage/
+*.lcov
+
+# TypeScript
+*.tsbuildinfo
+
+# Yarn / pnpm / npm lock files (optional – keep one if your team uses it)
+# yarn.lock
+# package-lock.json
+# pnpm-lock.yaml
+
+# Other
+*.local
