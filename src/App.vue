@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useAccountStore } from '@/stores/account'
-import AccountForm from '@/components/AccountForm.vue'
+import { AccountForm } from '@/components'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 
