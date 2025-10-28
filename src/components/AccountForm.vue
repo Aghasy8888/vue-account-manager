@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useForm, useField } from 'vee-validate'
 import * as yup from 'yup'
 import { useAccountStore } from '@/stores/account'
@@ -40,7 +40,7 @@ const schema = yup.object({
   }),
 })
 
-const { handleSubmit } = useForm({
+const { handleSubmit, meta } = useForm({
   validationSchema: schema,
   initialValues: {
     labels: initialLabels,
@@ -114,6 +114,17 @@ const onAccountTypeChange = () => {
 const handleDelete = () => {
   accountStore.deleteAccount(props.account.id)
 }
+
+// Expose validation state and methods to parent
+defineExpose({
+  isValid: computed(() => meta.value.valid),
+  hasErrors: computed(() => !meta.value.valid),
+  triggerValidation: () => {
+    labelsBlur()
+    loginBlur()
+    passwordBlur()
+  },
+})
 </script>
 
 <template>
@@ -132,9 +143,9 @@ const handleDelete = () => {
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <!-- Label field -->
-      <InputWithLabel id="labels" label="Метка" optional :error="labelsError">
+      <InputWithLabel :id="`labels-${account.id}`" label="Метка" optional :error="labelsError">
         <InputText
-          id="labels"
+          :id="`labels-${account.id}`"
           v-model="labels"
           @blur="handleLabelsBlur"
           placeholder="метка1; метка2"
@@ -145,11 +156,11 @@ const handleDelete = () => {
 
       <!-- Record Type field -->
       <div class="flex flex-col gap-2">
-        <label for="accountType" class="block text-sm font-medium text-gray-700">
+        <label :for="`accountType-${account.id}`" class="block text-sm font-medium text-gray-700">
           Тип записи <span class="text-red-500">*</span>
         </label>
         <Dropdown
-          id="accountType"
+          :id="`accountType-${account.id}`"
           v-model="accountType"
           :options="accountTypeOptions"
           optionLabel="label"
@@ -160,9 +171,9 @@ const handleDelete = () => {
       </div>
 
       <!-- Login field -->
-      <InputWithLabel id="login" label="Логин" required :error="loginError">
+      <InputWithLabel :id="`login-${account.id}`" label="Логин" required :error="loginError">
         <InputText
-          id="login"
+          :id="`login-${account.id}`"
           v-model="login"
           @blur="handleLoginBlur"
           :invalid="!!loginError"
@@ -175,13 +186,13 @@ const handleDelete = () => {
       <!-- Password field -->
       <InputWithLabel
         v-if="showPassword"
-        id="password"
+        :id="`password-${account.id}`"
         label="Пароль"
         required
         :error="passwordError"
       >
         <InputText
-          id="password"
+          :id="`password-${account.id}`"
           v-model="password"
           type="password"
           @blur="handlePasswordBlur"
