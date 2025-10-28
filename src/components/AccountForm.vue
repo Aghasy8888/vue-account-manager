@@ -8,6 +8,8 @@ import type { StoredAccount, AccountType } from '@/types'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
 import Button from 'primevue/button'
+import { InputWithLabel } from '@/common'
+import { useScreenSize } from '@/composables/useScreenSize'
 
 interface Props {
   account: StoredAccount
@@ -15,6 +17,7 @@ interface Props {
 
 const props = defineProps<Props>()
 const accountStore = useAccountStore()
+const { width } = useScreenSize()
 
 const getLabelsString = () => {
   return props.account.labels.map((l) => l.text).join('; ')
@@ -75,6 +78,7 @@ const accountTypeOptions = [
 ]
 
 const showPassword = computed(() => accountType.value === 'Локальная')
+const deleteButtonLabel = computed(() => (width.value < 420 ? '' : 'Удалить'))
 
 const updateAccount = handleSubmit(() => {
   accountStore.updateAccount(props.account.id, {
@@ -114,25 +118,21 @@ const handleDelete = () => {
 
 <template>
   <div class="bg-white border border-gray-300 rounded-lg p-6 shadow-sm">
-    <div class="flex justify-between items-start mb-6">
+    <div class="flex justify-between items-center mb-6">
       <h3 class="text-lg font-semibold text-gray-800">Учетная запись</h3>
       <Button
         @click="handleDelete"
         icon="pi pi-trash"
-        label="Удалить"
+        :label="deleteButtonLabel"
         severity="danger"
         size="small"
-        class="mt-2 flex items-center !gap-2"
+        class="flex items-center !gap-2"
       />
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <!-- Label field -->
-      <div class="flex flex-col gap-2">
-        <label for="labels" class="block text-sm font-medium text-gray-700">
-          Метка
-          <span class="text-gray-500 text-xs ml-1">(необязательно)</span>
-        </label>
+      <InputWithLabel id="labels" label="Метка" optional :error="labelsError">
         <InputText
           id="labels"
           v-model="labels"
@@ -141,8 +141,7 @@ const handleDelete = () => {
           :maxlength="50"
           class="w-full !rounded-md !border !px-3 !py-2 !outline-none focus:!ring-1 focus:!ring-blue-500"
         />
-        <small v-if="labelsError" class="text-red-500">{{ labelsError }}</small>
-      </div>
+      </InputWithLabel>
 
       <!-- Record Type field -->
       <div class="flex flex-col gap-2">
@@ -161,10 +160,7 @@ const handleDelete = () => {
       </div>
 
       <!-- Login field -->
-      <div class="flex flex-col gap-2">
-        <label for="login" class="block text-sm font-medium text-gray-700">
-          Логин <span class="text-red-500">*</span>
-        </label>
+      <InputWithLabel id="login" label="Логин" required :error="loginError">
         <InputText
           id="login"
           v-model="login"
@@ -174,14 +170,16 @@ const handleDelete = () => {
           :maxlength="100"
           :class="getInputClasses(!!loginError)"
         />
-        <small v-if="loginError" class="text-red-500">{{ loginError }}</small>
-      </div>
+      </InputWithLabel>
 
       <!-- Password field -->
-      <div v-if="showPassword" class="flex flex-col gap-2">
-        <label for="password" class="block text-sm font-medium text-gray-700">
-          Пароль <span class="text-red-500">*</span>
-        </label>
+      <InputWithLabel
+        v-if="showPassword"
+        id="password"
+        label="Пароль"
+        required
+        :error="passwordError"
+      >
         <InputText
           id="password"
           v-model="password"
@@ -192,8 +190,7 @@ const handleDelete = () => {
           :maxlength="100"
           :class="getInputClasses(!!passwordError)"
         />
-        <small v-if="passwordError" class="text-red-500">{{ passwordError }}</small>
-      </div>
+      </InputWithLabel>
     </div>
   </div>
 </template>
