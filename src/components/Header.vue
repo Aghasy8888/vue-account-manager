@@ -15,13 +15,16 @@ const accountFormRefs = ref<InstanceType<typeof AccountForm>[]>([])
 const addAccountButtonLabel = computed(() => (width.value < 600 ? '' : 'Добавить'))
 const saveButtonLabel = computed(() => (width.value < 600 ? '' : 'Сохранить'))
 
+const hasInvalidAccounts = computed(() => {
+  return accountFormRefs.value.some((form) => form && form.hasErrors)
+})
+
 const setAccountFormRef = (el: any) => {
   if (el) {
     accountFormRefs.value.push(el)
   }
 }
 
-// Clear refs when accounts change
 watch(
   () => accountStore.accounts.length,
   () => {
@@ -34,14 +37,12 @@ const handleAddAccount = () => {
 }
 
 const handleSave = () => {
-  // Trigger validation on all account forms
   accountFormRefs.value.forEach((form) => {
     if (form && form.triggerValidation) {
       form.triggerValidation()
     }
   })
 
-  // Check validation status after a short delay
   setTimeout(() => {
     const hasErrors = accountFormRefs.value.some((form) => form && form.hasErrors)
 
@@ -64,7 +65,6 @@ const handleSave = () => {
   }, 100)
 }
 
-// Expose refs collection method to parent
 defineExpose({
   setAccountFormRef,
 })
@@ -93,9 +93,11 @@ defineExpose({
             icon="pi pi-plus"
             :label="addAccountButtonLabel"
             severity="success"
+            :disabled="hasInvalidAccounts"
             :class="[
               '!items-center !justify-center !gap-2 !min-w-[2.5rem] !h-[2.5rem] !rounded-full !shadow-md !transition !duration-200 !ease-in-out !hover:shadow-lg !hover:!scale-105 !active:!scale-95 !sm:!px-4 !sm:!py-2',
               width < 600 ? 'no-after' : '!px-4',
+              hasInvalidAccounts ? '!opacity-50 !cursor-not-allowed' : '',
             ]"
           />
         </div>

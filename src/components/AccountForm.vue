@@ -59,12 +59,14 @@ const isPasswordVisible = ref(false)
 const deleteButtonLabel = computed(() => (width.value < 420 ? '' : 'Удалить'))
 
 const updateAccount = handleSubmit(() => {
-  accountStore.updateAccount(props.account.id, {
-    labels: labels.value,
-    accountType: accountType.value,
-    login: login.value,
-    password: accountType.value === 'Локальная' ? password.value : null,
-  })
+  if (meta.value.valid) {
+    accountStore.updateAccount(props.account.id, {
+      labels: labels.value,
+      accountType: accountType.value,
+      login: login.value,
+      password: accountType.value === 'Локальная' ? password.value : null,
+    })
+  }
 })
 
 const handleLabelsBlur = () => {

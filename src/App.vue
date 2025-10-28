@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useAccountStore } from '@/stores/account'
 import { AccountForm, Header } from '@/components'
 import Message from 'primevue/message'
@@ -12,6 +12,10 @@ const setAccountFormRef = (el: any) => {
     headerRef.value.setAccountFormRef(el)
   }
 }
+
+onMounted(() => {
+  accountStore.cleanupInvalidAccounts()
+})
 </script>
 
 <template>
