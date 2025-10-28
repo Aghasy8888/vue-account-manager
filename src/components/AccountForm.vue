@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useForm, useField } from 'vee-validate'
 import { useAccountStore } from '@/stores/account'
 import InputText from 'primevue/inputtext'
@@ -7,7 +7,7 @@ import Dropdown from 'primevue/dropdown'
 import Button from 'primevue/button'
 import { getInputClasses, getLabelsString } from '@/utils'
 import type { StoredAccount, AccountType } from '@/types'
-import { InputWithLabel } from '@/common'
+import { InputWithLabel, PasswordToggleButton } from '@/common'
 import { useScreenSize } from '@/composables/useScreenSize'
 import { accountFormSchema } from '@/validation-schemas'
 import { accountTypeOptions } from '@/constants'
@@ -55,6 +55,7 @@ const {
 } = useField<string>('password', undefined, { validateOnValueUpdate: false })
 
 const showPassword = computed(() => accountType.value === 'Локальная')
+const isPasswordVisible = ref(false)
 const deleteButtonLabel = computed(() => (width.value < 420 ? '' : 'Удалить'))
 
 const updateAccount = handleSubmit(() => {
@@ -168,16 +169,19 @@ defineExpose({
         required
         :error="passwordError"
       >
-        <InputText
-          :id="`password-${account.id}`"
-          v-model="password"
-          type="password"
-          @blur="handlePasswordBlur"
-          :invalid="!!passwordError"
-          placeholder="Введите пароль"
-          :maxlength="100"
-          :class="getInputClasses(!!passwordError)"
-        />
+        <div class="relative">
+          <InputText
+            :id="`password-${account.id}`"
+            v-model="password"
+            :type="isPasswordVisible ? 'text' : 'password'"
+            @blur="handlePasswordBlur"
+            :invalid="!!passwordError"
+            placeholder="Введите пароль"
+            :maxlength="100"
+            :class="getInputClasses(!!passwordError)"
+          />
+          <PasswordToggleButton v-model="isPasswordVisible" />
+        </div>
       </InputWithLabel>
     </div>
   </div>

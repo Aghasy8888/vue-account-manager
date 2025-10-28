@@ -44,7 +44,7 @@ const setAccountFormRef = (el: any) => {
         Количество учетных записей: {{ accountStore.accounts.length }}
       </p>
       <div
-        class="grid gap-6 justify-center mx-auto [grid-template-columns:repeat(auto-fill,minmax(18rem,1fr))] sm:[grid-template-columns:repeat(auto-fill,minmax(22rem,1fr))]"
+        class="grid gap-6 justify-center mx-auto [grid-template-columns:repeat(auto-fill,minmax(18rem,1fr))] sm:[grid-template-columns:repeat(auto-fill,minmax(24rem,1fr))]"
       >
         <AccountForm
           v-for="account in accountStore.accounts"
