@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed } from 'vue'
 import { useForm, useField } from 'vee-validate'
-import * as yup from 'yup'
 import { useAccountStore } from '@/stores/account'
-import { getInputClasses } from '@/utils'
-import type { StoredAccount, AccountType } from '@/types'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
 import Button from 'primevue/button'
+import { getInputClasses, getLabelsString } from '@/utils'
+import type { StoredAccount, AccountType } from '@/types'
 import { InputWithLabel } from '@/common'
 import { useScreenSize } from '@/composables/useScreenSize'
+import { accountFormSchema } from '@/validation-schemas'
+import { accountTypeOptions } from '@/constants'
 
 interface Props {
   account: StoredAccount
@@ -19,29 +20,10 @@ const props = defineProps<Props>()
 const accountStore = useAccountStore()
 const { width } = useScreenSize()
 
-const getLabelsString = () => {
-  return props.account.labels.map((l) => l.text).join('; ')
-}
-
-const initialLabels = getLabelsString()
-
-const schema = yup.object({
-  labels: yup.string().max(50, 'Метка не должна превышать 50 символов'),
-  accountType: yup.string().required('Тип записи обязателен'),
-  login: yup
-    .string()
-    .required('Логин обязателен')
-    .max(100, 'Логин не должен превышать 100 символов'),
-  password: yup.string().when('accountType', {
-    is: (value: string) => value === 'Локальная',
-    then: (schema) =>
-      schema.required('Пароль обязателен').max(100, 'Пароль не должен превышать 100 символов'),
-    otherwise: (schema) => schema.nullable(),
-  }),
-})
+const initialLabels = getLabelsString(props.account.labels)
 
 const { handleSubmit, meta } = useForm({
-  validationSchema: schema,
+  validationSchema: accountFormSchema,
   initialValues: {
     labels: initialLabels,
     accountType: props.account.accountType,
@@ -71,11 +53,6 @@ const {
   errorMessage: passwordError,
   handleBlur: passwordBlur,
 } = useField<string>('password', undefined, { validateOnValueUpdate: false })
-
-const accountTypeOptions = [
-  { label: 'Локальная', value: 'Локальная' },
-  { label: 'LDAP', value: 'LDAP' },
-]
 
 const showPassword = computed(() => accountType.value === 'Локальная')
 const deleteButtonLabel = computed(() => (width.value < 420 ? '' : 'Удалить'))
