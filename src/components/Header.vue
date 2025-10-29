@@ -11,12 +11,23 @@ const accountStore = useAccountStore()
 const { width } = useScreenSize()
 const toast = useToast()
 const accountFormRefs = ref<InstanceType<typeof AccountForm>[]>([])
+const justSaved = ref(false)
 
 const addAccountButtonLabel = computed(() => (width.value < 600 ? '' : 'Добавить'))
 const saveButtonLabel = computed(() => (width.value < 600 ? '' : 'Сохранить'))
 
 const hasInvalidAccounts = computed(() => {
   return accountFormRefs.value.some((form) => form && form.hasErrors)
+})
+
+const hasTouchedFields = computed(() => {
+  return accountFormRefs.value.some((form) => form && form.isTouched)
+})
+
+watch(hasTouchedFields, (newValue) => {
+  if (newValue) {
+    justSaved.value = false
+  }
 })
 
 const setAccountFormRef = (el: any) => {
@@ -61,6 +72,13 @@ const handleSave = () => {
         detail: 'Все изменения были успешно сохранены',
         life: 5000,
       })
+      justSaved.value = true
+
+      accountFormRefs.value.forEach((form) => {
+        if (form && form.resetTouched) {
+          form.resetTouched()
+        }
+      })
     }
   }, 100)
 }
@@ -83,9 +101,11 @@ defineExpose({
             icon="pi pi-save"
             :label="saveButtonLabel"
             severity="info"
+            :disabled="!hasTouchedFields || justSaved"
             :class="[
               '!items-center !justify-center !gap-2 !min-w-[2.5rem] !h-[2.5rem] !rounded-full !shadow-md !transition !duration-200 !ease-in-out !hover:shadow-lg !hover:!scale-105 !active:!scale-95 !sm:!px-4 !sm:!py-2',
               width < 600 ? 'no-after' : '!px-4',
+              !hasTouchedFields || justSaved ? '!opacity-50 !cursor-not-allowed' : '',
             ]"
           />
           <Button

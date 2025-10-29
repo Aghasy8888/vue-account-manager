@@ -57,6 +57,7 @@ const {
 const showPassword = computed(() => accountType.value === 'Локальная')
 const isPasswordVisible = ref(false)
 const deleteButtonLabel = computed(() => (width.value < 420 ? '' : 'Удалить'))
+const touched = ref(false)
 
 const updateAccount = handleSubmit(() => {
   if (meta.value.valid) {
@@ -85,6 +86,7 @@ const handlePasswordBlur = () => {
 }
 
 const onAccountTypeChange = () => {
+  touched.value = true
   if (accountType.value === 'LDAP') {
     password.value = ''
   }
@@ -95,15 +97,24 @@ const handleDelete = () => {
   accountStore.deleteAccount(props.account.id)
 }
 
-// Expose validation state and methods to parent
+const resetTouched = () => {
+  touched.value = false
+}
+
+const markTouched = () => {
+  touched.value = true
+}
+
 defineExpose({
   isValid: computed(() => meta.value.valid),
   hasErrors: computed(() => !meta.value.valid),
+  isTouched: computed(() => touched.value),
   triggerValidation: () => {
     labelsBlur()
     loginBlur()
     passwordBlur()
   },
+  resetTouched,
 })
 </script>
 
@@ -127,6 +138,7 @@ defineExpose({
         <InputText
           :id="`labels-${account.id}`"
           v-model="labels"
+          @input="markTouched"
           @blur="handleLabelsBlur"
           placeholder="метка1; метка2"
           :maxlength="50"
@@ -155,6 +167,7 @@ defineExpose({
         <InputText
           :id="`login-${account.id}`"
           v-model="login"
+          @input="markTouched"
           @blur="handleLoginBlur"
           :invalid="!!loginError"
           placeholder="Введите логин"
@@ -176,6 +189,7 @@ defineExpose({
             :id="`password-${account.id}`"
             v-model="password"
             :type="isPasswordVisible ? 'text' : 'password'"
+            @input="markTouched"
             @blur="handlePasswordBlur"
             :invalid="!!passwordError"
             placeholder="Введите пароль"
