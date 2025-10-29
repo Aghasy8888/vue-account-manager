@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useForm, useField } from 'vee-validate'
-import { useAccountStore } from '@/stores/account'
+import { useToast } from 'primevue/usetoast'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
 import Button from 'primevue/button'
@@ -10,6 +10,7 @@ import type { StoredAccount, AccountType } from '@/types'
 import { InputWithLabel, PasswordToggleButton } from '@/common'
 import { useScreenSize } from '@/composables/useScreenSize'
 import { accountFormSchema } from '@/validation-schemas'
+import { useAccountStore } from '@/stores/account'
 import { accountTypeOptions } from '@/constants'
 
 interface Props {
@@ -19,8 +20,10 @@ interface Props {
 const props = defineProps<Props>()
 const accountStore = useAccountStore()
 const { width } = useScreenSize()
+const toast = useToast()
 
 const initialLabels = getLabelsString(props.account.labels)
+const previousAccountType = ref<AccountType>(props.account.accountType)
 
 const { handleSubmit, meta } = useForm({
   validationSchema: accountFormSchema,
@@ -86,11 +89,32 @@ const handlePasswordBlur = () => {
 }
 
 const onAccountTypeChange = () => {
+  const changedFromLocal = previousAccountType.value === 'Локальная'
+  const changedToLDAP = accountType.value === 'LDAP'
+
   touched.value = true
+
   if (accountType.value === 'LDAP') {
     password.value = ''
   }
+
   updateAccount()
+
+  if (changedFromLocal && changedToLDAP) {
+    setTimeout(() => {
+      if (meta.value.valid) {
+        toast.add({
+          severity: 'success',
+          summary: 'Изменение сохранено',
+          detail: 'Тип учётной записи успешно сохранён',
+          life: 5000,
+        })
+        resetTouched()
+      }
+    }, 100)
+  }
+
+  previousAccountType.value = accountType.value
 }
 
 const handleDelete = () => {
