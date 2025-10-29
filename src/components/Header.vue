@@ -6,6 +6,7 @@ import Button from 'primevue/button'
 import Toast from 'primevue/toast'
 import { useToast } from 'primevue/usetoast'
 import { useScreenSize } from '@/composables/useScreenSize'
+import { saveButtonText, addButtonText } from '@/constants'
 
 const accountStore = useAccountStore()
 const { width } = useScreenSize()
@@ -13,8 +14,8 @@ const toast = useToast()
 const accountFormRefs = ref<InstanceType<typeof AccountForm>[]>([])
 const justSaved = ref(false)
 
-const addAccountButtonLabel = computed(() => (width.value < 600 ? '' : 'Добавить'))
-const saveButtonLabel = computed(() => (width.value < 600 ? '' : 'Сохранить'))
+const addAccountButtonLabel = computed(() => (width.value < 600 ? '' : addButtonText))
+const saveButtonLabel = computed(() => (width.value < 600 ? '' : saveButtonText))
 
 const hasInvalidAccounts = computed(() => {
   return accountFormRefs.value.some((form) => form && form.hasErrors)
@@ -89,10 +90,10 @@ defineExpose({
 </script>
 
 <template>
-  <header class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 dark:border-gray-700 border-gray-200 shadow-sm">
     <div class="container mx-auto py-4 px-4">
       <div class="flex items-center justify-between">
-        <h1 class="pr-2 text-xl md:text-3xl font-bold text-gray-800">
+        <h1 class="dark:text-white pr-2 text-xl md:text-3xl font-bold text-gray-800">
           Управление учетными записями
         </h1>
         <div class="flex gap-2 items-center">
@@ -105,7 +106,7 @@ defineExpose({
             :class="[
               '!items-center !justify-center !gap-2 !min-w-[2.5rem] !h-[2.5rem] !rounded-full !shadow-md !transition !duration-200 !ease-in-out !hover:shadow-lg !hover:!scale-105 !active:!scale-95 !sm:!px-4 !sm:!py-2',
               width < 600 ? 'no-after' : '!px-4',
-              !hasTouchedFields || justSaved ? '!opacity-50 !cursor-not-allowed' : '',
+              !hasTouchedFields || justSaved ? '!cursor-not-allowed' : '',
             ]"
           />
           <Button

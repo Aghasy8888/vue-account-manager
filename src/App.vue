@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import Message from 'primevue/message'
 import { useAccountStore } from '@/stores/account'
 import { AccountForm, Header } from '@/components'
-import Message from 'primevue/message'
 
 const accountStore = useAccountStore()
 const headerRef = ref<InstanceType<typeof Header> | null>(null)
