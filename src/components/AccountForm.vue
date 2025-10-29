@@ -12,6 +12,7 @@ import { InputWithLabel, PasswordToggleButton } from '@/common'
 import { accountFormSchema } from '@/validation-schemas'
 import { useAccountStore } from '@/stores/account'
 import { accountTypeOptions, deleteButtonLabel } from '@/constants'
+import DeleteAccountDialog from './DeleteAccountDialog.vue'
 
 interface Props {
   account: StoredAccount
@@ -59,6 +60,7 @@ const {
 const showPassword = computed(() => accountType.value === 'Локальная')
 const isPasswordVisible = ref(false)
 const touched = ref(false)
+const visibleDeleteDialog = ref(false)
 
 const updateAccount = handleSubmit(() => {
   if (meta.value.valid) {
@@ -116,7 +118,15 @@ const onAccountTypeChange = () => {
 }
 
 const handleDelete = () => {
+  visibleDeleteDialog.value = true
+}
+
+const confirmDelete = () => {
   accountStore.deleteAccount(props.account.id)
+}
+
+const cancelDelete = () => {
+  // Dialog closes automatically via v-model
 }
 
 const resetTouched = () => {
@@ -143,7 +153,7 @@ defineExpose({
 <template>
   <Card class="bg-white border border-gray-300 rounded-lg shadow-sm">
     <template #title class="text-lg font-semibold text-gray-800">Учетная запись</template>
-    
+
     <template #content>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <InputWithLabel :id="`labels-${account.id}`" label="Метка" optional :error="labelsError">
@@ -159,7 +169,10 @@ defineExpose({
         </InputWithLabel>
 
         <div class="flex flex-col gap-2">
-          <label :for="`accountType-${account.id}`" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label
+            :for="`accountType-${account.id}`"
+            class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+          >
             Тип записи <span class="text-red-500">*</span>
           </label>
           <Dropdown
@@ -212,7 +225,7 @@ defineExpose({
     </template>
 
     <template #footer>
-      <div class="flex justify-between items-center">        
+      <div class="flex justify-between items-center">
         <Button
           @click="handleDelete"
           icon="pi pi-trash"
@@ -222,6 +235,13 @@ defineExpose({
           class="flex items-center !gap-2"
         />
       </div>
-    </template> 
+    </template>
   </Card>
+
+  <DeleteAccountDialog
+    v-model:visible="visibleDeleteDialog"
+    :account-login="login"
+    @confirm="confirmDelete"
+    @cancel="cancelDelete"
+  />
 </template>
